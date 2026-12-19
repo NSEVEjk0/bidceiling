@@ -21,7 +21,7 @@ export const DEFAULT_POLICY: Policy = {
   edgeDollars: 8000,
   cashCapDollars: 18000,
   zip: "30301",
-  titleFeeDollars: 15,
+  titleFeeDollars: 20,
   minEndedBids: 3,
   minAsks: 5,
   profile: "copart-nonlicensed-salvage-secured-live",
@@ -207,7 +207,7 @@ function buildBasis(
   const basisLine = `${askPart} · ${endPart} · ${bindPart} · ${FEE_PROFILE_SHORT} · Policy v${opts.policyVersion} · bid seen ${usdFromCents(bidSeen)} at ${bidStamp}`;
   const basisDetail = [
     basisLine,
-    `Policy: ${opts.marginPct}% target margin · ${usdFromCents(Math.round(opts.reconDollars * 100))} recon reserve · ${opts.titleHaircutPct}% title haircut · ${opts.negHaircutPct}% negotiation haircut · ${usdFromCents(Math.round(opts.edgeDollars * 100))} value-add edge · ${usdFromCents(Math.round(opts.titleFeeDollars * 100))} title allowance`,
+    `Policy: ${opts.marginPct}% target margin · ${usdFromCents(Math.round(opts.reconDollars * 100))} recon reserve · ${opts.titleHaircutPct}% title haircut · ${opts.negHaircutPct}% negotiation haircut · ${usdFromCents(Math.round(opts.edgeDollars * 100))} value-add edge · ${usdFromCents(Math.round(opts.titleFeeDollars * 100))} title fulfillment`,
     `Evidence gates: ≥${opts.minAsks} in-band asks and ≥${opts.minEndedBids} in-band ended bids. Excluded rows stay visible and counted.`,
     `Estimates only. Confirm recon, title and the final auction invoice before bidding.`,
   ].join("\n");

@@ -357,6 +357,42 @@
 .phone-card__override p { font-size: 10px; color: #5d420d; line-height: 1.4; margin-top: 2px; }
 .phone-card__foot { border-top: 1px solid var(--line); padding-top: 8px; font-family: var(--font-mono); font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); line-height: 1.4; }
 
+/* ---------- Yard board ---------- */
+.yard-board {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background:
+    radial-gradient(60% 60% at 85% 0%, rgba(232, 161, 58, 0.2), transparent 60%),
+    radial-gradient(50% 50% at 5% 100%, rgba(30, 107, 75, 0.22), transparent 60%),
+    #0e1311;
+  color: #f4efe4;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 30px 20px;
+  overflow-y: auto;
+  animation: fade-in 0.2s ease;
+}
+.yard-board__head { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
+.yard-board__brand { display: flex; align-items: center; gap: 11px; }
+.yard-board__brand span { display: block; font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--amber); }
+.yard-board__brand strong { display: block; font-family: var(--font-display); font-size: 20px; letter-spacing: -0.02em; margin-top: 2px; }
+.yard-board__actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.yard-board__live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; color: #a9b0a7; }
+.yard-board__grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 460px)); gap: 16px; align-content: start; justify-content: center; }
+.yard-tile { background: #fbf8f0; color: var(--ink); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+.yard-tile__top { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+.yard-tile h2 { font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px); line-height: 1.04; letter-spacing: -0.04em; }
+.yard-tile__ceiling { background: var(--ink); color: #f8f4e8; border-radius: 14px; padding: 15px 17px; display: flex; flex-direction: column; gap: 2px; }
+.yard-tile__ceiling span { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--amber); }
+.yard-tile__ceiling strong { font-family: var(--font-mono); font-size: clamp(38px, 5vw, 56px); font-weight: 750; letter-spacing: -0.055em; line-height: 1.02; }
+.yard-tile__stop { background: var(--amber-soft); border: 1px solid #e7cd98; border-radius: 11px; padding: 10px 12px; }
+.yard-tile__stop span { font-family: var(--font-mono); font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7a5210; }
+.yard-tile__stop p { font-size: 14px; color: #5d420d; margin-top: 2px; }
+.yard-tile__meta { display: flex; flex-wrap: wrap; gap: 5px 14px; font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.yard-tile__override { background: #fff4dd; border: 1px solid #e7cd98; border-radius: 8px; padding: 7px 9px; font-size: 10.5px; color: #5d420d; }
+.yard-board__foot { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255, 253, 248, 0.12); font-size: 10.5px; color: #8d958d; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1120px) {
   .hero__grid { grid-template-columns: 1fr; gap: 40px; }

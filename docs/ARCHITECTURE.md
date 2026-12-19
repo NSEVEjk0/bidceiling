@@ -83,7 +83,7 @@ The evidence gate requires `askIncludedCount ≥ policyMinAsks` (5) and `endedIn
 
 ### Fee schedule
 
-`feesAt(bidCents, titleFeeCents)` returns a total and five lines: buyer fee (published tiers, 7.5% secured above $15,000), virtual bid (live, non-clean tiers), gate $95, environmental $15, title allowance (policy, default $15). Fees are monotone non-decreasing in the bid, so `solveCeiling` binary-searches the $25 grid for the largest feasible step.
+`feesAt(bidCents, titleFeeCents)` returns a total and five lines: buyer fee (published tiers, 7.5% secured above $15,000), virtual bid (live, non-clean tiers), gate $95, environmental $15, title fulfillment (policy, default $20). Fees are monotone non-decreasing in the bid, so `solveCeiling` binary-searches the $25 grid for the largest feasible step.
 
 ### Bid numbers
 

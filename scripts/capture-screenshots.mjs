@@ -59,6 +59,10 @@ const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbo
   await page.waitForSelector(".auction-card-wrap", { timeout: 10000 });
   await page.waitForTimeout(450);
   await page.screenshot({ path: `${out}/yard-card.png`, fullPage: false });
+  await page.getByRole("button", { name: /Yard board/i }).click();
+  await page.waitForSelector(".yard-board");
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: `${out}/yard-board.png`, fullPage: false });
   await page.close();
 }
 

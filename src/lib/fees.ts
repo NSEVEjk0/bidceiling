@@ -6,11 +6,11 @@ export const FEE_PROFILE_LABEL =
 export const FEE_PROFILE_SHORT = "Copart non-licensed salvage · secured · live online bid · Dec 2026";
 
 export const FEE_PROFILE_NOTES =
-  "Published U.S. non-licensed fee schedule for standard vehicles with a non-clean (salvage) title, secured funds and a live online bid. Gate and environmental fees are included. A default title-handling allowance is included and can be adjusted in policy. Storage, yard-specific charges, state title/mailing fees above the allowance, heavy vehicles, CrashedToys and unsecured payments are not included. Confirm the final invoice with the auction.";
+  "Published U.S. non-licensed fee schedule for standard vehicles with a non-clean (salvage) title, secured funds and a live online bid. Gate and environmental fees are included. Copart’s $20 base title fulfillment fee is included by default and can be adjusted in policy. Storage, yard-specific charges, state title/mailing fees above the allowance, heavy vehicles, CrashedToys and unsecured payments are not included. Confirm the final invoice with the auction.";
 
 export const GATE_FEE_CENTS = 9500;
 export const ENV_FEE_CENTS = 1500;
-export const DEFAULT_TITLE_FEE_CENTS = 1500;
+export const DEFAULT_TITLE_FEE_CENTS = 2000;
 export const CEILING_STEP_CENTS = 2500;
 
 interface Band {
@@ -49,7 +49,7 @@ const BUYER_FEE_BANDS: Band[] = [
   { upTo: D(2999.99), feeCents: D(610) },
   { upTo: D(3499.99), feeCents: D(655) },
   { upTo: D(3999.99), feeCents: D(705) },
-  { upTo: D(4499.99), feeCents: D(740) },
+  { upTo: D(4499.99), feeCents: D(725) },
   { upTo: D(4999.99), feeCents: D(750) },
   { upTo: D(5499.99), feeCents: D(775) },
   { upTo: D(5999.99), feeCents: D(800) },
@@ -58,7 +58,7 @@ const BUYER_FEE_BANDS: Band[] = [
   { upTo: D(7499.99), feeCents: D(880) },
   { upTo: D(7999.99), feeCents: D(900) },
   { upTo: D(8499.99), feeCents: D(925) },
-  { upTo: D(8999.99), feeCents: D(935) },
+  { upTo: D(8999.99), feeCents: D(945) },
   { upTo: D(9999.99), feeCents: D(945) },
   { upTo: D(10999.99), feeCents: D(1000) },
   { upTo: D(12499.99), feeCents: D(1000) },
@@ -133,9 +133,9 @@ export function feesAt(bidCents: Cents, titleFeeCents: Cents = DEFAULT_TITLE_FEE
       amountCents: virtualBid,
       note: "Non-clean title, live online bid",
     },
-    { label: "Gate fee", amountCents: GATE_FEE_CENTS, note: "Non-clean title" },
+    { label: "Gate fee", amountCents: GATE_FEE_CENTS, note: "Assessed on all Copart purchases" },
     { label: "Environmental fee", amountCents: ENV_FEE_CENTS },
-    { label: "Title handling", amountCents: title, note: "Default allowance; state fees vary" },
+    { label: "Title fulfillment", amountCents: title, note: "Copart base fee; state fees vary" },
   ];
   const totalCents = lines.reduce((sum, line) => sum + line.amountCents, 0);
   return { totalCents, lines };
@@ -146,10 +146,10 @@ export function feeScheduleDisclosure(): { label: string; detail: string }[] {
   return [
     { label: "Buyer fee", detail: "Tiered flat fee by final bid for a non-clean title with secured funds; 7.5% above $15,000." },
     { label: "Virtual bid (live)", detail: "$0–$160 by high bid for a live online bid on a non-clean title." },
-    { label: "Gate fee", detail: "$95 on non-clean title purchases." },
+    { label: "Gate fee", detail: "$95 on all Copart standard vehicle purchases." },
     { label: "Environmental fee", detail: "$15 per item sold." },
-    { label: "Title handling", detail: "Default $15 allowance in policy; adjust for your state and title type." },
-    { label: "Not included", detail: "Storage, yard-specific charges, state title/mailing above the allowance, heavy vehicles, CrashedToys, unsecured payments." },
+    { label: "Title fulfillment", detail: "Copart base $20 title fulfillment fee included by default; adjust for your state and title type." },
+    { label: "Not included", detail: "Storage, late payment, relist, yard-specific charges, state title/mailing above the allowance, heavy vehicles, CrashedToys, unsecured payments." },
   ];
 }
 

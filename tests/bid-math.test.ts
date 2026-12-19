@@ -22,6 +22,12 @@ describe("Copart non-licensed salvage fee schedule", () => {
     expect(buyerFeeCents(750000)).toBe(90000);
     expect(buyerFeeCents(799999)).toBe(90000);
     expect(buyerFeeCents(800000)).toBe(92500);
+    expect(buyerFeeCents(400000)).toBe(72500);
+    expect(buyerFeeCents(449999)).toBe(72500);
+    expect(buyerFeeCents(450000)).toBe(75000);
+    expect(buyerFeeCents(850000)).toBe(94500);
+    expect(buyerFeeCents(899999)).toBe(94500);
+    expect(buyerFeeCents(900000)).toBe(94500);
     expect(buyerFeeCents(1499999)).toBe(100000);
     expect(buyerFeeCents(1500000)).toBe(112500);
     expect(virtualBidFeeCents(9999)).toBe(0);
@@ -31,15 +37,15 @@ describe("Copart non-licensed salvage fee schedule", () => {
   });
 
   it("prices the worked ceiling fixture at $7,525", () => {
-    const fees = feesAt(752500, 1500);
-    expect(fees.lines.map((l) => l.amountCents)).toEqual([90000, 14500, 9500, 1500, 1500]);
-    expect(fees.totalCents).toBe(117000);
+    const fees = feesAt(752500);
+    expect(fees.lines.map((l) => l.amountCents)).toEqual([90000, 14500, 9500, 1500, 2000]);
+    expect(fees.totalCents).toBe(117500);
   });
 
   it("handles bids above $15,000 at 7.5% secured", () => {
-    const fees = feesAt(1600000, 1500);
+    const fees = feesAt(1600000);
     expect(fees.lines[0].amountCents).toBe(120000);
-    expect(fees.totalCents).toBe(120000 + 16000 + 9500 + 1500 + 1500);
+    expect(fees.totalCents).toBe(120000 + 16000 + 9500 + 1500 + 2000);
   });
 
   it("has a monotone fee schedule", () => {
@@ -49,18 +55,18 @@ describe("Copart non-licensed salvage fee schedule", () => {
 
 describe("ceiling solver", () => {
   it("finds the maximal $25 step for the Camry fixture", () => {
-    const solved = solveCeiling(1712580, 320000, 42500, 28, 1500);
+    const solved = solveCeiling(1712580, 320000, 42500, 28, 2000);
     expect(solved).not.toBeNull();
     expect(solved!.ceilingCents).toBe(752500);
-    const atCeiling = feesAt(752500, 1500).totalCents;
-    const atNext = feesAt(752500 + CEILING_STEP_CENTS, 1500).totalCents;
+    const atCeiling = feesAt(752500).totalCents;
+    const atNext = feesAt(752500 + CEILING_STEP_CENTS).totalCents;
     expect(752500 + atCeiling + 320000 + 42500).toBeLessThanOrEqual(1712580 - Math.round(1712580 * 0.28));
     expect(752500 + CEILING_STEP_CENTS + atNext + 320000 + 42500).toBeGreaterThan(1712580 - Math.round(1712580 * 0.28));
   });
 
   it("returns null when no positive bid can clear costs and margin", () => {
-    expect(solveCeiling(100000, 90000, 20000, 30, 1500)).toBeNull();
-    expect(solveCeiling(-1000, 0, 0, 28, 1500)).toBeNull();
+    expect(solveCeiling(100000, 90000, 20000, 30, 2000)).toBeNull();
+    expect(solveCeiling(-1000, 0, 0, 28, 2000)).toBeNull();
   });
 
   it("is feasible and maximal across a deterministic grid", () => {
@@ -74,20 +80,20 @@ describe("ceiling solver", () => {
       const recon = Math.round(rand() * 800000);
       const trucking = Math.round(rand() * 120000);
       const marginPct = Math.round(5 + rand() * 50);
-      const solved = solveCeiling(exit, recon, trucking, marginPct, 1500);
+      const solved = solveCeiling(exit, recon, trucking, marginPct, 2000);
       if (!solved) {
         expect(exit - Math.round((exit * marginPct) / 100) - recon - trucking).toBeLessThan(15000);
         continue;
       }
       const target = exit - Math.round((exit * marginPct) / 100);
       const budget = target - recon - trucking;
-      const fees = feesAt(solved.ceilingCents, 1500);
+      const fees = feesAt(solved.ceilingCents);
       const total = solved.ceilingCents + fees.totalCents;
       expect(total).toBeLessThanOrEqual(budget);
       expect(total).toBeGreaterThanOrEqual(budget - 15000);
       expect(solved.fees.lines.reduce((s, l) => s + l.amountCents, 0)).toBe(solved.fees.totalCents);
       const next = solved.ceilingCents + CEILING_STEP_CENTS;
-      const nextFees = feesAt(next, 1500);
+      const nextFees = feesAt(next);
       expect(next + nextFees.totalCents).toBeGreaterThan(budget);
     }
   });
@@ -114,7 +120,7 @@ describe("preview estate — verified numbers", () => {
     expect(bid.verdict).toBe("BID");
     expect(bid.headroomCents).toBe(332500);
     expect(bid.gatePassed).toBe(true);
-    expect(bid.feesAtCeilingCents).toBe(117000);
+    expect(bid.feesAtCeilingCents).toBe(117500);
     expect(bid.basisLine).toContain("Ask anchor");
     expect(bid.basisLine).toContain("Clearing anchor");
     expect(bid.basisLine).toContain("bid seen");

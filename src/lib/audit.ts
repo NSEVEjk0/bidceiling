@@ -125,7 +125,8 @@ export function programAllowedNumbers(args: {
     args.titleFeeDollars,
     Number(args.zip),
     args.lotCount,
-    15, // default title allowance / haircuts
+    15, // default haircuts
+    20, // default title fulfillment
     8,
     28,
     3200,

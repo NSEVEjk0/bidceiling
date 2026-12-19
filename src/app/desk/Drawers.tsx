@@ -289,7 +289,7 @@ export function ProvenanceDrawer({
           <div><dt>Value-add edge</dt><dd>{usdFromCents(Math.round(policy.edgeDollars * 100))}</dd></div>
           <div><dt>Cash cap</dt><dd>{usdFromCents(Math.round(policy.cashCapDollars * 100))}</dd></div>
           <div><dt>ZIP</dt><dd>{policy.zip}</dd></div>
-          <div><dt>Title allowance</dt><dd>{usdFromCents(Math.round(policy.titleFeeDollars * 100))}</dd></div>
+          <div><dt>Title fulfillment</dt><dd>{usdFromCents(Math.round(policy.titleFeeDollars * 100))}</dd></div>
           <div><dt>Evidence gates</dt><dd>{policy.minAsks} asks · {policy.minEndedBids} ended</dd></div>
         </dl>
       </section>
@@ -415,7 +415,7 @@ export function PolicyDrawer({
               <input type="text" inputMode="numeric" maxLength={5} value={draft.zip} onChange={(e) => setDraft((d) => ({ ...d, zip: e.target.value.replace(/\D/g, "").slice(0, 5) }))} />
             </label>
             <label className="field">
-              <span>Title handling allowance</span>
+              <span>Title fulfillment allowance</span>
               <div className="input-prefix">
                 <span>$</span>
                 <input type="number" min={0} max={500} step={5} value={draft.titleFeeDollars} onChange={(e) => setNum("titleFeeDollars", e.target.value, 0, 500)} />

@@ -182,21 +182,21 @@ ceiling = largest $25 bid where bid + feesAt(bid) ≤ budget</pre>
               </tr>
               <tr>
                 <td>Gate fee</td>
-                <td>$95 on non-clean title purchases.</td>
+                <td>$95 on all Copart standard-vehicle purchases.</td>
               </tr>
               <tr>
                 <td>Environmental fee</td>
                 <td>$15 per item sold.</td>
               </tr>
               <tr>
-                <td>Title handling</td>
-                <td>Policy allowance, default $15. State title and mailing fees vary; adjust in policy.</td>
+                <td>Title fulfillment</td>
+                <td>Copart base $20 title fulfillment fee included by default. State title and mailing fees vary; adjust in policy.</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          <strong>Not included:</strong> storage, yard-specific charges, state title or mailing fees above the allowance, heavy vehicles, CrashedToys lots,
+          <strong>Not included:</strong> storage, late-payment and relist fees, yard-specific charges, state title or mailing fees above the allowance, heavy vehicles, CrashedToys lots,
           unsecured payment methods, and any negotiated fees. Clean-title and IAAI lots fail closed under this workspace profile. Always confirm the final
           invoice with the auction; overstating fees only lowers the ceiling, which is the conservative direction.
         </p>
@@ -206,7 +206,7 @@ ceiling = largest $25 bid where bid + feesAt(bid) ≤ budget</pre>
         <h2>Policy, what-if and overrides</h2>
         <p>
           Policy is the set of assumptions you commit to before a run: target margin, recon reserve, title haircut, negotiation haircut, value-add edge, cash
-          cap, default ZIP and title allowance. Saving a change creates a new numbered policy version for future runs. An open run keeps the policy snapshot it
+          cap, default ZIP and title fulfillment allowance. Saving a change creates a new numbered policy version for future runs. An open run keeps the policy snapshot it
           started with.
         </p>
         <p>

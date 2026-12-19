@@ -68,6 +68,13 @@ test.describe("BidCeiling desk", () => {
     await expect(page.locator(".lock-proof")).toContainText("client = server");
     await expect(page.locator(".phone-card__ceiling")).toContainText("$5,975");
     await expect(page.locator(".phone-card__stop")).toContainText("Next bid over $5,975 is a PASS");
+
+    // Yard board shows the locked ceiling while the run is open.
+    await page.getByRole("button", { name: /Yard board/i }).click();
+    await expect(page.locator(".yard-board")).toBeVisible();
+    await expect(page.locator(".yard-tile")).toContainText("$5,975");
+    await page.getByRole("button", { name: /Close board/i }).click();
+    await expect(page.locator(".yard-board")).toHaveCount(0);
   });
 
   test("saved run survives reload and re-locks from the sealed snapshot", async ({ page }) => {

@@ -19,7 +19,7 @@ BidCeiling turns a Copart or IAAI run list into a dated, evidence-backed walk-aw
 - **Pull live evidence** through [Monid](https://monid.ai): Bid.Cars lot detail, ended bids and similar lots; Carfax same-trim asks around your ZIP. Every row records provider, endpoint, fetch time and cost.
 - **Underwrite one lot** with two exit anchors, the published Copart non-licensed salvage fee schedule, transport, recon reserve and your committed margin. Excluding a wrong comp updates the medians, ceiling, headroom and verdict in the browser with no model call.
 - **Commit policy before you explore.** Changing margin, recon or a haircut enters a watermarked What-if state that cannot lock. An override needs a typed reason and prints on the card.
-- **Lock a ceiling** only after the server re-derives it from the sealed snapshot and agrees within one cent. The result is a phone-sized yard card with the stop rule.
+- **Lock a ceiling** only after the server re-derives it from the sealed snapshot and agrees within one cent. The result is a phone-sized yard card with the stop rule, plus a full-screen **Yard board** for the shop TV or the lane.
 - **Refuse the number** when the evidence gate is short. A point ceiling requires at least five in-band asks and three in-band ended bids; water/flood, non-repairable, clean-title, unsupported auctions and missing transport fail closed.
 
 ### Screens
@@ -32,9 +32,13 @@ BidCeiling turns a Copart or IAAI run list into a dated, evidence-backed walk-aw
 | --- | --- |
 | ![OpenUI program](docs/screenshots/program.png) | ![Provenance](docs/screenshots/provenance.png) |
 
-| Landing | Mobile desk |
+| Yard board | Mobile desk |
 | --- | --- |
-| ![Landing](docs/screenshots/landing.png) | ![Mobile desk](docs/screenshots/mobile-desk.png) |
+| ![Yard board](docs/screenshots/yard-board.png) | ![Mobile desk](docs/screenshots/mobile-desk.png) |
+
+| Landing |
+| --- |
+| ![Landing](docs/screenshots/landing.png) |
 
 ## How a ceiling is computed
 
@@ -62,11 +66,11 @@ Default: **Copart U.S. non-licensed · salvage title · secured funds · live on
 | --- | --- |
 | Buyer fee | Published tiered flat fee by final bid for a non-clean secured title; 7.5% above $15,000 |
 | Virtual bid (live) | Published live online bid tiers for a non-clean title ($0–$160 by high bid) |
-| Gate fee | $95 (non-clean title) |
+| Gate fee | $95 on all Copart standard-vehicle purchases |
 | Environmental fee | $15 per item sold |
-| Title handling | Policy allowance, default $15 (state title/mailing fees vary) |
+| Title fulfillment | Copart base $20 title fulfillment fee by default (policy-editable; state title/mailing fees vary) |
 
-Storage, yard-specific charges, heavy vehicles, CrashedToys, unsecured payments and state title fees above the allowance are **not included**. Clean-title, heavy and IAAI lots fail closed under this workspace profile. Confirm the final invoice with the auction — overstating fees only lowers the ceiling.
+Storage, late-payment and relist fees, yard-specific charges, heavy vehicles, CrashedToys, unsecured payments and state title fees above the allowance are **not included**. Clean-title, heavy and IAAI lots fail closed under this workspace profile. Confirm the final invoice with the auction — overstating fees only lowers the ceiling.
 
 ## Trust model
 
@@ -244,7 +248,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chrome npm run test:e2e
 - **Parsing and preview runs** (`tests/parse-brief.test.ts`): lot/cap/margin/ZIP parsing, cash amounts not mistaken for lots, preview run shape, unknown-lot errors.
 - **OpenUI program** (`tests/openui.test.ts`): canonical program parses cleanly with 0 data literals and required variables/tools; tampered prices, missing tools and missing variables fail audit.
 - **Monid adapter** (`tests/monid.test.ts`): normalizers for detail/search/Carfax payloads, envelope fallback and caching against a local mock gateway, a full live run fixture flowing through the same gates and math, and budget-error surfacing.
-- **End-to-end** (`e2e/workspace.spec.ts`): landing, preview desk build, Civic exclusion flip, What-if lock block, policy reset, server-parity lock and yard card, RAV4 hold, saved-run persistence, mobile width.
+- **End-to-end** (`e2e/workspace.spec.ts`): landing, preview desk build, Civic exclusion flip, What-if lock block, policy reset, server-parity lock, yard card and yard board, RAV4 hold, saved-run persistence, mobile width.
 - **Live model reliability** (optional): `RUN_LIVE_MODEL_TESTS=1 npm test -- tests/live-model.probe.test.ts` compares six varied briefs across models; development runs were 6/6 clean on both DeepSeek V4.1 Flash and Gemini 3.7 Flash.
 
 The end-to-end suite passes with no LLM key (standard layout) or with one (composed layout).

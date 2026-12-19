@@ -13,6 +13,7 @@ import {
   Database,
   FileText,
   Menu,
+  Monitor,
   Plus,
   Printer,
   RefreshCw,
@@ -128,6 +129,8 @@ export default function Workspace() {
   const [locking, setLocking] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
   const [lockedCount, setLockedCount] = useState(0);
+  const [lockedCards, setLockedCards] = useState<LockedCard[]>([]);
+  const [yardOpen, setYardOpen] = useState(false);
   const [activeSavedId, setActiveSavedId] = useState<string | null>(null);
   const [railOpen, setRailOpen] = useState(false);
 
@@ -321,6 +324,7 @@ export default function Workspace() {
           }
           store.locks[lotId] = data.card;
           setLockedCount(Object.keys(store.locks).length);
+          setLockedCards((prev) => [data.card!, ...prev.filter((c) => c.lotId !== lotId)]);
           return data.card;
         } catch (err) {
           const msg = err instanceof Error ? err.message : "The lock was not saved. Try again.";
@@ -472,6 +476,8 @@ export default function Workspace() {
     metaRef.current = null;
     runRef.current = { run: null, locks: {} };
     setLockedCount(0);
+    setLockedCards([]);
+    setYardOpen(false);
     setFallback(false);
     fallbackRef.current = false;
     setParseErrors([]);
@@ -496,6 +502,8 @@ export default function Workspace() {
         setRun(data.run);
         setMeta(data.meta);
         setLockedCount(0);
+    setLockedCards([]);
+    setYardOpen(false);
       })
       .catch((err) => {
         if (attemptRef.current !== myAttempt) return;
@@ -558,6 +566,8 @@ export default function Workspace() {
     metaRef.current = null;
     runRef.current = { run: null, locks: {} };
     setLockedCount(0);
+    setLockedCards([]);
+    setYardOpen(false);
     setActiveSavedId(null);
     setDrawer(null);
     setIsStreaming(false);
@@ -587,6 +597,8 @@ export default function Workspace() {
     setRun(saved.run);
     setMeta(saved.meta);
     setLockedCount(0);
+    setLockedCards([]);
+    setYardOpen(false);
     setParseErrors([]);
     setActiveSavedId(saved.id);
     setDrawer(null);
@@ -742,6 +754,11 @@ export default function Workspace() {
                 <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDrawer("provenance")}>
                   <Database size={15} aria-hidden /> <span className="hide-sm">Provenance</span>
                 </button>
+                {lockedCards.length > 0 && (
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => setYardOpen(true)}>
+                    <Monitor size={15} aria-hidden /> <span className="hide-sm">Yard board</span>
+                  </button>
+                )}
                 <button type="button" className="btn btn--ghost btn--sm" onClick={() => window.print()}>
                   <Printer size={15} aria-hidden /> <span className="hide-sm">Print</span>
                 </button>
@@ -944,6 +961,56 @@ export default function Workspace() {
         </main>
       </div>
 
+      {yardOpen && lockedCards.length > 0 && (
+        <div className="yard-board" role="dialog" aria-modal="true" aria-label="Yard board">
+          <header className="yard-board__head">
+            <div className="yard-board__brand">
+              <LogoMark size={32} />
+              <div>
+                <span>BidCeiling · Yard board</span>
+                <strong>{run?.title ?? "Run"} · {lockedCards.length} ceiling{lockedCards.length === 1 ? "" : "s"} locked</strong>
+              </div>
+            </div>
+            <div className="yard-board__actions">
+              <span className="yard-board__live">
+                <span className="live-dot" aria-hidden /> {formatDateTime(new Date().toISOString())}
+              </span>
+              <button type="button" className="btn btn--outline-light btn--sm" onClick={() => setYardOpen(false)}>
+                <X size={15} aria-hidden /> Close board
+              </button>
+            </div>
+          </header>
+          <div className="yard-board__grid">
+            {lockedCards.map((card) => (
+              <article key={card.lockId} className="yard-tile">
+                <div className="yard-tile__top">
+                  <span>Lot {card.lotId}</span>
+                  <span className={`stamp ${card.verdict === "BID" ? "stamp--bid" : "stamp--pass"}`}>{card.verdict}</span>
+                </div>
+                <h2>{card.vehicle}</h2>
+                <div className="yard-tile__ceiling">
+                  <span>Max bid</span>
+                  <strong>{usdFromCents(card.ceilingCents, { precise: true })}</strong>
+                </div>
+                <div className="yard-tile__stop">
+                  <span>Stop rule</span>
+                  <p>Next bid over <strong>{usdFromCents(card.ceilingCents)}</strong> is a PASS.</p>
+                </div>
+                <div className="yard-tile__meta">
+                  <span>Bid seen {usdFromCents(card.bidSeenCents)}</span>
+                  <span>{card.parity}</span>
+                  <span>{formatStamp(card.lockedAt)}</span>
+                </div>
+                {card.overrideReason && <div className="yard-tile__override">Override: {card.overrideReason}</div>}
+              </article>
+            ))}
+          </div>
+          <footer className="yard-board__foot">
+            <span>Decision support only · verify recon, title and final invoice · not affiliated with Copart, IAAI, Carfax or Bid.Cars</span>
+            <span>Open this board on the shop TV or keep the yard card on your phone at the lane.</span>
+          </footer>
+        </div>
+      )}
       {drawer === "program" && (
         <ProgramDrawer program={program} audit={audit} streaming={isStreaming || phase === "repairing"} model={model} fallback={fallback} parseErrors={parseErrors} onClose={() => setDrawer(null)} />
       )}

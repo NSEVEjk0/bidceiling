@@ -313,7 +313,7 @@ export default function LandingPage() {
                 </p>
                 <div className="how-mini how-mini--waterfall">
                   <div><span>Ask anchor exit</span><strong>$17,125.80</strong></div>
-                  <div><span>Recon · transport · fees</span><strong>−$4,795</strong></div>
+                  <div><span>Recon · transport · fees</span><strong>−$4,800</strong></div>
                   <div><span>Target margin 28%</span><strong>−$4,795.22</strong></div>
                   <div className="is-total"><span>Walk-away ceiling</span><strong>$7,525</strong></div>
                 </div>
@@ -386,7 +386,7 @@ export default function LandingPage() {
                   <Check size={16} aria-hidden />
                   <div>
                     <strong>Complete, dated fee schedule.</strong>
-                    <span>Tiered buyer fee, live virtual bid fee, gate, environmental and a title allowance for the Copart non-licensed salvage secured profile. Every line shown.</span>
+                    <span>Tiered buyer fee, live virtual bid fee, gate, environmental and Copart’s base title fulfillment fee for the non-licensed salvage secured profile. Every line shown.</span>
                   </div>
                 </li>
                 <li>
@@ -429,7 +429,7 @@ export default function LandingPage() {
                 <div className="basis-card__rows">
                   <div><span>Recon reserve</span><strong>−$3,200.00</strong></div>
                   <div><span>Transport estimate</span><strong>−$425.00</strong></div>
-                  <div><span>Fees at ceiling · 5 lines</span><strong>−$1,170.00</strong></div>
+                  <div><span>Fees at ceiling · 5 lines</span><strong>−$1,175.00</strong></div>
                   <div><span>Target margin · 28%</span><strong>−$4,795.22</strong></div>
                   <div className="is-total"><span>Walk-away ceiling</span><strong>$7,525.00</strong></div>
                 </div>
