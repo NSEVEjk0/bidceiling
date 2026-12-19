@@ -58,11 +58,17 @@ export function auditProgram(program: string, opts: AuditOptions = {}): AuditRes
   const missingVars = REQUIRED_VARS.filter((v) => !vars.includes(v));
   if (missingVars.length) errors.push(`Missing required variables: ${missingVars.map((v) => "$" + v).join(", ")}`);
   if (opts.expectedDefaults) {
-    for (const key of ["marginPct", "reconDollars", "titleHaircutPct", "negHaircutPct"] as const) {
-      const raw = stateDecl["$" + key] ?? stateDecl[key];
+    const defaults: [keyof NonNullable<AuditOptions["expectedDefaults"]>, string][] = [
+      ["marginPct", "marginPct"],
+      ["reconDollars", "recon"],
+      ["titleHaircutPct", "titleHaircutPct"],
+      ["negHaircutPct", "negHaircutPct"],
+    ];
+    for (const [key, varName] of defaults) {
+      const raw = stateDecl["$" + varName] ?? stateDecl[varName];
       const n = Number(raw);
       if (!Number.isFinite(n) || Math.abs(n - opts.expectedDefaults[key]) > 0.001) {
-        errors.push(`Variable $${key} default is ${String(raw)}; expected ${opts.expectedDefaults[key]} from committed policy`);
+        errors.push(`Variable $${varName} default is ${String(raw)}; expected ${opts.expectedDefaults[key]} from committed policy`);
       }
     }
   }

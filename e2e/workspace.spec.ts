@@ -18,6 +18,9 @@ test.describe("BidCeiling desk", () => {
   test("sample run builds a bid sheet and holds the flood lot", async ({ page }) => {
     await page.goto("/desk?sample=1");
     await waitForSheet(page);
+    const health = (await (await page.request.get("/api/health")).json()) as { llmConfigured: boolean };
+    const status = await page.locator(".topbar-status").innerText();
+    expect(status).toContain(health.llmConfigured ? "Audit clean" : "Standard layout");
     const cards = page.locator(".lot-card:not(.lot-card--skeleton)");
     await expect(cards).toHaveCount(3);
     await expect(cards.nth(0)).toContainText("2021 Toyota Camry SE");

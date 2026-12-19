@@ -32,7 +32,13 @@ describe("OpenUI program", () => {
     expect(audit.priceLiterals).toBeGreaterThan(0);
   });
 
-  it("flags policy defaults that drift from the committed run", () => {
+  it("accepts matching policy defaults and flags drifted ones", () => {
+    const good = auditProgram(EXAMPLE_PROGRAM, {
+      allowedNumbers: allowed,
+      expectedDefaults: { marginPct: 28, reconDollars: 3200, titleHaircutPct: 15, negHaircutPct: 8 },
+    });
+    expect(good.ok).toBe(true);
+    expect(good.errors).toEqual([]);
     const audit = auditProgram(EXAMPLE_PROGRAM, {
       allowedNumbers: allowed,
       expectedDefaults: { marginPct: 30, reconDollars: 3200, titleHaircutPct: 15, negHaircutPct: 8 },
