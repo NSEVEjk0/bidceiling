@@ -32,6 +32,15 @@ describe("OpenUI program", () => {
     expect(audit.priceLiterals).toBeGreaterThan(0);
   });
 
+  it("flags policy defaults that drift from the committed run", () => {
+    const audit = auditProgram(EXAMPLE_PROGRAM, {
+      allowedNumbers: allowed,
+      expectedDefaults: { marginPct: 30, reconDollars: 3200, titleHaircutPct: 15, negHaircutPct: 8 },
+    });
+    expect(audit.ok).toBe(false);
+    expect(audit.errors.join(" ")).toContain("$marginPct");
+  });
+
   it("flags missing variables or tools", () => {
     const broken = EXAMPLE_PROGRAM.replace('lock = Mutation("lock_bid", {lotId: $activeLot, marginPct: $marginPct, recon: $recon, titleHaircutPct: $titleHaircutPct, negHaircutPct: $negHaircutPct, bidSeen: $bidSeen})', 'lock = Mutation("other", {})');
     const audit = auditProgram(broken, { allowedNumbers: allowed });

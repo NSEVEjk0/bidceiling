@@ -313,7 +313,7 @@ auctionCard = AuctionCard(lock.data, Action([@Set($showCard, false), @Set($activ
           in the meta line.
         </p>
         <p>
-          After generation, a server audit parses the program against the library schema and scans every line for data-like numeric literals. Any program that
+          After generation, a server audit parses the program against the library schema, checks that the reactive policy defaults match the committed run, and scans every line for data-like numeric literals. Any program that
           fails the audit is repaired once; if it still fails, the standard layout is used and clearly labelled. The audit badge on the sheet and the Program
           drawer show the data-literal count, statements, tools and reactive variables.
         </p>

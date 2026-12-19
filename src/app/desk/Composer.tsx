@@ -6,11 +6,10 @@ import type { Policy } from "@/lib/types";
 import { usdFromCents } from "@/lib/format";
 import { PREVIEW_LOT_IDS } from "@/lib/parse-brief";
 
-export const SAMPLE_BRIEF = "Wednesday Atlanta run\n84123456, 84900211, 85541007\n$18,000 cash cap · 28% margin · ZIP 30301";
-export const SINGLE_BRIEF = "Friday Camry re-check\n84123456\n$9,000 cash cap · 30% margin · ZIP 30301";
-
 interface ComposerProps {
   brief: string;
+  sampleBrief: string;
+  singleBrief: string;
   policy: Policy;
   dataSource: "live" | "preview" | null;
   building: boolean;
@@ -21,7 +20,7 @@ interface ComposerProps {
   onEditPolicy: () => void;
 }
 
-export function Composer({ brief, policy, dataSource, building, stage, error, onBriefChange, onBuild, onEditPolicy }: ComposerProps) {
+export function Composer({ brief, sampleBrief, singleBrief, policy, dataSource, building, stage, error, onBriefChange, onBuild, onEditPolicy }: ComposerProps) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const preview = dataSource !== "live";
   const submit = () => {
@@ -66,9 +65,9 @@ export function Composer({ brief, policy, dataSource, building, stage, error, on
             <div className="sample-chips">
               <button
                 type="button"
-                className={`chip-button ${brief === SAMPLE_BRIEF ? "is-active" : ""}`}
+                className={`chip-button ${brief === sampleBrief ? "is-active" : ""}`}
                 onClick={() => {
-                  onBriefChange(SAMPLE_BRIEF);
+                  onBriefChange(sampleBrief);
                   areaRef.current?.focus();
                 }}
               >
@@ -76,9 +75,9 @@ export function Composer({ brief, policy, dataSource, building, stage, error, on
               </button>
               <button
                 type="button"
-                className={`chip-button ${brief === SINGLE_BRIEF ? "is-active" : ""}`}
+                className={`chip-button ${brief === singleBrief ? "is-active" : ""}`}
                 onClick={() => {
-                  onBriefChange(SINGLE_BRIEF);
+                  onBriefChange(singleBrief);
                   areaRef.current?.focus();
                 }}
               >

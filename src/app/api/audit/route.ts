@@ -34,6 +34,12 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid audit request." }, { status: 400 });
   const audit = auditProgram(parsed.data.program, {
     allowedNumbers: programAllowedNumbers(parsed.data.allowed),
+    expectedDefaults: {
+      marginPct: parsed.data.allowed.marginPct,
+      reconDollars: parsed.data.allowed.reconDollars,
+      titleHaircutPct: parsed.data.allowed.titleHaircutPct,
+      negHaircutPct: parsed.data.allowed.negHaircutPct,
+    },
     source: "model",
   });
   return NextResponse.json(audit, { headers: { "Cache-Control": "no-store" } });

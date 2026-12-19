@@ -43,7 +43,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="site-footer__base">
-        <span>© 2026 BidCeiling. All rights reserved.</span>
+        <span>© 2026 BidCeiling · Open source under the MIT license.</span>
         <span className="site-footer__base-right">
           <span className="status-dot" aria-hidden /> All systems operational
         </span>

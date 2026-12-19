@@ -6,6 +6,7 @@ const REQUIRED_VARS = ["activeLot", "showCard", "marginPct", "recon", "titleHair
 
 export interface AuditOptions {
   allowedNumbers?: number[];
+  expectedDefaults?: { marginPct: number; reconDollars: number; titleHaircutPct: number; negHaircutPct: number };
   source?: "model" | "fallback";
 }
 
@@ -24,6 +25,7 @@ export function auditProgram(program: string, opts: AuditOptions = {}): AuditRes
   let queries: string[] = [];
   let mutations: string[] = [];
   let vars: string[] = [];
+  let stateDecl: Record<string, unknown> = {};
   let statementCount = 0;
   let rootOk = false;
 
@@ -40,7 +42,8 @@ export function auditProgram(program: string, opts: AuditOptions = {}): AuditRes
     if (parsed.meta.orphaned?.length) warnings.push(`Unreachable statements: ${parsed.meta.orphaned.join(", ")}`);
     rootOk = !!(parsed.root || parsed.rootExpression);
     if (!rootOk) errors.push("No usable root statement");
-    vars = Object.keys(parsed.stateDeclarations ?? {}).map((k) => k.replace(/^\$/, ""));
+    stateDecl = parsed.stateDeclarations ?? {};
+    vars = Object.keys(stateDecl).map((k) => k.replace(/^\$/, ""));
     const toolName = (ast: unknown): string | null => {
       if (!ast || typeof ast !== "object") return null;
       const node = ast as { k?: string; v?: unknown };
@@ -54,6 +57,15 @@ export function auditProgram(program: string, opts: AuditOptions = {}): AuditRes
 
   const missingVars = REQUIRED_VARS.filter((v) => !vars.includes(v));
   if (missingVars.length) errors.push(`Missing required variables: ${missingVars.map((v) => "$" + v).join(", ")}`);
+  if (opts.expectedDefaults) {
+    for (const key of ["marginPct", "reconDollars", "titleHaircutPct", "negHaircutPct"] as const) {
+      const raw = stateDecl["$" + key] ?? stateDecl[key];
+      const n = Number(raw);
+      if (!Number.isFinite(n) || Math.abs(n - opts.expectedDefaults[key]) > 0.001) {
+        errors.push(`Variable $${key} default is ${String(raw)}; expected ${opts.expectedDefaults[key]} from committed policy`);
+      }
+    }
+  }
   if (!queries.includes("run_list")) errors.push('Missing the "run_list" Query statement');
   if (!mutations.includes("lock_bid")) errors.push('Missing the "lock_bid" Mutation statement');
 

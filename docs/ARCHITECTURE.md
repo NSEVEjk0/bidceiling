@@ -104,7 +104,7 @@ Hard holds and thin-evidence holds leave `ceilingCents = null`.
 4. **Stream:** `streamProgram` forwards OpenRouter SSE text deltas as a plain-text response. The client accumulates them into `<Renderer />`, so the run sheet shell appears before rows resolve.
 5. **Audit:** `auditProgram` parses with `createParser(spec.schema, spec.root)` and checks:
    - parser errors, root/rootExpression, completeness, unresolved references;
-   - required variables (`activeLot`, `showCard`, `marginPct`, `recon`, `titleHaircutPct`, `negHaircutPct`, `rev`, `bidSeen`);
+   - required variables (`activeLot`, `showCard`, `marginPct`, `recon`, `titleHaircutPct`, `negHaircutPct`, `rev`, `bidSeen`) and their defaults matching the committed run policy;
    - queries include `run_list`; mutations include `lock_bid`;
    - data-like numeric literals: tokens ≥ 1000 outside variable defaults that are not allowed policy/brief values and not years; plus currency strings outside the `BidDesk` meta line.
 6. **Repair & fallback:** On audit failure, the client requests one repair attempt with the audit errors. If it still fails, `buildProgram(values)` supplies the standard deterministic layout and the UI labels it. The same fallback is used if the model service is unavailable.

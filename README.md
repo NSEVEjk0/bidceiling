@@ -123,7 +123,7 @@ lotBoard = Board(activeRow, activeBid, panel, $bidSeen, $rev, [lockBtn], backToR
 auctionCard = AuctionCard(lock.data, Action([@Set($showCard, false), @Set($activeLot, ""), @Reset($marginPct, $recon, $titleHaircutPct, $negHaircutPct)]))
 ```
 
-`npm run generate:spec` exports the library specification consumed by `generateSystemPrompt` in the backend; `@openuidev/cli@0.6.6` generates it. Queries wait for the model stream to finish, so data is prefetched in parallel at submit and resolves immediately through the tool provider when the stream closes. The server prompt includes tool schemas and the tested example; the audit in `src/lib/audit.ts` rejects missing tools, missing variables and invented numeric literals.
+`npm run generate:spec` exports the library specification consumed by `generateSystemPrompt` in the backend; `@openuidev/cli@0.6.6` generates it. Queries wait for the model stream to finish, so data is prefetched in parallel at submit and resolves immediately through the tool provider when the stream closes. The server prompt includes tool schemas and the tested example; the audit in `src/lib/audit.ts` rejects missing tools, missing variables, a policy default that drifts from the committed run, and invented numeric literals.
 
 - **Model:** `deepseek/deepseek-v4.1-flash-1214` by default (fast, low cost, clean parses across all development briefs). Set `OPENUI_MODEL` to any OpenRouter model if you prefer.
 - **Transport:** OpenRouter chat completions with streaming (`OPENROUTER_API_KEY`). Any OpenAI-compatible provider works by setting `OPENROUTER_BASE_URL` and `OPENROUTER_API_KEY` / `OPENAI_API_KEY`.

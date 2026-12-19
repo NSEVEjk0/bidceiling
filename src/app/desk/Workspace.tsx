@@ -23,7 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { DeskContext, library, type DeskContextValue } from "@/lib/openui-library";
-import { Composer, SAMPLE_BRIEF } from "./Composer";
+import { Composer } from "./Composer";
+import { sampleBriefFor, singleBriefFor } from "@/lib/sample-briefs";
 import { PolicyDrawer, ProgramDrawer, ProvenanceDrawer } from "./Drawers";
 import { Logo, LogoMark } from "@/components/Logo";
 import { DEFAULT_POLICY, effectiveFromPolicy, evaluateLot } from "@/lib/bid-math";
@@ -109,7 +110,7 @@ export default function Workspace() {
   const [savedRuns, setSavedRuns] = useState<SavedRun[]>([]);
   const [health, setHealth] = useState<Health | null>(null);
   const [view, setView] = useState<"composer" | "run">("composer");
-  const [brief, setBrief] = useState(SAMPLE_BRIEF);
+  const [brief, setBrief] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -149,6 +150,7 @@ export default function Workspace() {
   useEffect(() => {
     const loadedPolicy = loadPolicy();
     setPolicy(loadedPolicy);
+    setBrief((b) => b || sampleBriefFor(loadedPolicy));
     setSavedRuns(loadSavedRuns());
     setHydrated(true);
     fetch("/api/health")
@@ -169,7 +171,7 @@ export default function Workspace() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("sample") === "1") {
       sampleStartedRef.current = true;
-      startRunRef.current(SAMPLE_BRIEF);
+      startRunRef.current(sampleBriefFor(policy));
       window.history.replaceState({}, "", "/desk");
     }
   }, [hydrated]);
@@ -614,8 +616,13 @@ export default function Workspace() {
   }
 
   function handleSavePolicy(nextPolicy: Policy) {
+    const prevSample = sampleBriefFor(policy);
+    const prevSingle = singleBriefFor(policy);
     const saved = savePolicy(normalizePolicy(nextPolicy));
     setPolicy(saved);
+    if (!brief || brief === prevSample || brief === prevSingle) {
+      setBrief(brief === prevSingle ? singleBriefFor(saved) : sampleBriefFor(saved));
+    }
     setDrawer(null);
     setNotice(`Policy v${saved.version} saved — it applies to your next run.`);
   }
@@ -784,6 +791,8 @@ export default function Workspace() {
           {view === "composer" ? (
             <Composer
               brief={brief}
+              sampleBrief={sampleBriefFor(policy)}
+              singleBrief={singleBriefFor(policy)}
               policy={policy}
               dataSource={health?.dataSource ?? null}
               building={false}

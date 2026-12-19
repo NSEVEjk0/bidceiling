@@ -19,5 +19,5 @@ Initial public release.
 - **Snapshot sealing** with HMAC-SHA256 and **server parity** on lock (≤ 1¢ tolerance, override and What-if enforcement).
 - **Interface audit** with `createParser` schema validation and data-literal scan, one repair attempt and a labelled deterministic fallback layout.
 - **Public site**: landing, documentation, security, about, terms, privacy, status and 404.
-- **Tests**: 37 unit/mock-gateway tests, Playwright end-to-end suite, optional live model reliability probe.
+- **Tests**: 38 unit/mock-gateway tests, Playwright end-to-end suite, optional live model reliability probe.
 - **Open source** under the MIT license.
