@@ -1,0 +1,375 @@
+{
+  "root": "BidDesk",
+  "components": {
+    "BidDesk": {
+      "signature": "BidDesk(title: string, meta: string, totals?: any, cards?: any[], note?: string)",
+      "description": "Root run sheet. Use it for every run list. Props: title (string), meta (string: lot count, cash cap, target margin, ZIP), totals (from @RunTotals), cards (array of LotCard refs, usually via @Each over lots.rows), optional note (string)."
+    },
+    "LotCard": {
+      "signature": "LotCard(lot: any, bid?: any, open?: ActionExpression)",
+      "description": "One lot card in the run sheet. Props: lot (a LotView row from lots.rows), bid (from @Evaluate(l, ...)), open (an action, usually @Set($activeLot, l.lotId))."
+    },
+    "Board": {
+      "signature": "Board(lot: any, bid?: any, panel: AssumptionPanel, bidSeen: $binding<number>, rev: $binding<number>, actions?: ActionButton[], back?: ActionExpression)",
+      "description": "Single-lot underwriting screen. Pass in exact order: lot (the active LotView row), bid (from @Evaluate(activeRow, ...)), panel (AssumptionPanel ref), $bidSeen (reactive), $rev (reactive), actions (array of ActionButton refs, including the lock button), back (an action, usually @Set($activeLot, \"\"))."
+    },
+    "AssumptionPanel": {
+      "signature": "AssumptionPanel(marginPct: $binding<number>, reconDollars: $binding<number>, titleHaircutPct: $binding<number>, negHaircutPct: $binding<number>)",
+      "description": "What-if and policy controls for the open lot. Pass the four reactive variables in exact order: ($marginPct, $recon, $titleHaircutPct, $negHaircutPct). Values start at the committed policy. Changing any value enters WHAT-IF; the user must reset to policy or apply an override before locking."
+    },
+    "ActionButton": {
+      "signature": "ActionButton(label: string, action?: ActionExpression, kind?: \"lock\" | \"primary\" | \"secondary\" | \"ghost\")",
+      "description": "Button that triggers an OpenUI action. Props: label (string), action (usually Action([@Run(lock), @Set($showCard, true)])), kind ('lock' | 'primary' | 'secondary' | 'ghost'; use 'lock' for the Lock ceiling button). The lock kind is automatically blocked during What-if unless an override is armed."
+    },
+    "AuctionCard": {
+      "signature": "AuctionCard(lock?: any, back?: ActionExpression)",
+      "description": "Phone-sized auction-day card shown after lock_bid succeeds. Props: lock (pass lock.data from the Mutation), back (action to return to the run sheet)."
+    }
+  },
+  "functions": {
+    "Evaluate": {
+      "signature": "Evaluate(lot: any, marginPct: number, reconDollars: number, titleHaircutPct: number, negHaircutPct: number, bidSeenCents?: number) → any",
+      "description": "Computes the full BidNumbers object for one LotView. Params: lot (LotView or null), marginPct (number), reconDollars (number), titleHaircutPct (number), negHaircutPct (number), optional bidSeenCents (number; omit or 0 to use the lot's bid seen). Returns null when lot is null."
+    },
+    "RunTotals": {
+      "signature": "RunTotals(rows: any, marginPct: number, reconDollars: number, titleHaircutPct: number, negHaircutPct: number) → any",
+      "description": "Computes the run-sheet totals object from lots.rows and the four reactive policy variables: rows (array), marginPct (number), reconDollars (number), titleHaircutPct (number), negHaircutPct (number)."
+    },
+    "FindLot": {
+      "signature": "FindLot(rows: any, lotId: string) → any",
+      "description": "Returns the LotView row whose lotId matches the id, or null. Params: rows (array), lotId (string)."
+    },
+    "Money": {
+      "signature": "Money(cents: number) → string",
+      "description": "Formats a number of cents as USD. Param: cents (number)."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "BidDesk": {
+        "$ref": "#/$defs/BidDesk"
+      },
+      "LotCard": {
+        "$ref": "#/$defs/LotCard"
+      },
+      "Board": {
+        "$ref": "#/$defs/Board"
+      },
+      "AssumptionPanel": {
+        "$ref": "#/$defs/AssumptionPanel"
+      },
+      "ActionButton": {
+        "$ref": "#/$defs/ActionButton"
+      },
+      "AuctionCard": {
+        "$ref": "#/$defs/AuctionCard"
+      }
+    },
+    "required": [
+      "BidDesk",
+      "LotCard",
+      "Board",
+      "AssumptionPanel",
+      "ActionButton",
+      "AuctionCard"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "BidDesk": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "string"
+          },
+          "totals": {},
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/LotCard"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "meta"
+        ],
+        "additionalProperties": false,
+        "description": "Root run sheet. Use it for every run list. Props: title (string), meta (string: lot count, cash cap, target margin, ZIP), totals (from @RunTotals), cards (array of LotCard refs, usually via @Each over lots.rows), optional note (string)."
+      },
+      "LotCard": {
+        "type": "object",
+        "properties": {
+          "lot": {},
+          "bid": {},
+          "open": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "lot"
+        ],
+        "additionalProperties": false,
+        "description": "One lot card in the run sheet. Props: lot (a LotView row from lots.rows), bid (from @Evaluate(l, ...)), open (an action, usually @Set($activeLot, l.lotId))."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Board": {
+        "type": "object",
+        "properties": {
+          "lot": {},
+          "bid": {},
+          "panel": {
+            "$ref": "#/$defs/AssumptionPanel"
+          },
+          "bidSeen": {
+            "type": "number"
+          },
+          "rev": {
+            "type": "number"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ActionButton"
+            }
+          },
+          "back": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "lot",
+          "panel",
+          "bidSeen",
+          "rev"
+        ],
+        "additionalProperties": false,
+        "description": "Single-lot underwriting screen. Pass in exact order: lot (the active LotView row), bid (from @Evaluate(activeRow, ...)), panel (AssumptionPanel ref), $bidSeen (reactive), $rev (reactive), actions (array of ActionButton refs, including the lock button), back (an action, usually @Set($activeLot, \"\"))."
+      },
+      "AssumptionPanel": {
+        "type": "object",
+        "properties": {
+          "marginPct": {
+            "type": "number"
+          },
+          "reconDollars": {
+            "type": "number"
+          },
+          "titleHaircutPct": {
+            "type": "number"
+          },
+          "negHaircutPct": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "marginPct",
+          "reconDollars",
+          "titleHaircutPct",
+          "negHaircutPct"
+        ],
+        "additionalProperties": false,
+        "description": "What-if and policy controls for the open lot. Pass the four reactive variables in exact order: ($marginPct, $recon, $titleHaircutPct, $negHaircutPct). Values start at the committed policy. Changing any value enters WHAT-IF; the user must reset to policy or apply an override before locking."
+      },
+      "ActionButton": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lock",
+              "primary",
+              "secondary",
+              "ghost"
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "Button that triggers an OpenUI action. Props: label (string), action (usually Action([@Run(lock), @Set($showCard, true)])), kind ('lock' | 'primary' | 'secondary' | 'ghost'; use 'lock' for the Lock ceiling button). The lock kind is automatically blocked during What-if unless an override is armed."
+      },
+      "AuctionCard": {
+        "type": "object",
+        "properties": {
+          "lock": {},
+          "back": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Phone-sized auction-day card shown after lock_bid succeeds. Props: lock (pass lock.data from the Mutation), back (action to return to the run sheet)."
+      }
+    },
+    "functions": {
+      "Evaluate": {
+        "description": "Computes the full BidNumbers object for one LotView. Params: lot (LotView or null), marginPct (number), reconDollars (number), titleHaircutPct (number), negHaircutPct (number), optional bidSeenCents (number; omit or 0 to use the lot's bid seen). Returns null when lot is null.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "lot": {},
+            "marginPct": {
+              "type": "number"
+            },
+            "reconDollars": {
+              "type": "number"
+            },
+            "titleHaircutPct": {
+              "type": "number"
+            },
+            "negHaircutPct": {
+              "type": "number"
+            },
+            "bidSeenCents": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "lot",
+            "marginPct",
+            "reconDollars",
+            "titleHaircutPct",
+            "negHaircutPct"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {}
+      },
+      "RunTotals": {
+        "description": "Computes the run-sheet totals object from lots.rows and the four reactive policy variables: rows (array), marginPct (number), reconDollars (number), titleHaircutPct (number), negHaircutPct (number).",
+        "params": {
+          "type": "object",
+          "properties": {
+            "rows": {},
+            "marginPct": {
+              "type": "number"
+            },
+            "reconDollars": {
+              "type": "number"
+            },
+            "titleHaircutPct": {
+              "type": "number"
+            },
+            "negHaircutPct": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "rows",
+            "marginPct",
+            "reconDollars",
+            "titleHaircutPct",
+            "negHaircutPct"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {}
+      },
+      "FindLot": {
+        "description": "Returns the LotView row whose lotId matches the id, or null. Params: rows (array), lotId (string).",
+        "params": {
+          "type": "object",
+          "properties": {
+            "rows": {},
+            "lotId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "rows",
+            "lotId"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {}
+      },
+      "Money": {
+        "description": "Formats a number of cents as USD. Param: cents (number).",
+        "params": {
+          "type": "object",
+          "properties": {
+            "cents": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "cents"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
